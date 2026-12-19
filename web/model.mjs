@@ -1,7 +1,24 @@
-// Keep transformations separate from the DOM so they can be tested directly.
-export function cleanLines(text) {
-  if (typeof text !== 'string') throw new TypeError('Expected text');
-  const lines = text.split(/\r\n|\r|\n/).map(line => line.trim()).filter(Boolean);
-  const unique = [...new Set(lines)];
-  return { text: unique.join('\n'), count: unique.length, removed: lines.length - unique.length };
+export function progress(total,earned) {
+  if(!Number.isSafeInteger(total)||total<0||!/^\d+$/.test(String(earned))||Number(earned)>total)return null;
+  return total-Number(earned);
+}
+export function compare(a,b){
+  const max=Math.max(a.count,b.count,1);
+  return {width:[a.count*100/max,b.count*100/max],delta:b.count-a.count};
+}
+const terms=text=>text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\p{L}]+/gu," ").trim();
+export function filter(rows,{query="",system="",limit="",sort="name"}={}){
+  const words=terms(query).split(/\s+/);
+  const list=rows.filter(r=>(!system||r.system===Number(system))&&(!limit||r.count<=Number(limit))&&words.every(w=>terms(r.name).includes(w)));
+  const ranking={
+    name:()=>0,short:(x,y)=>x.count-y.count,long:(x,y)=>y.count-x.count,points:(x,y)=>y.points-x.points
+  }[sort];
+  return list.sort((x,y)=>ranking(x,y)||x.name.localeCompare(y.name,"en")||x.id-y.id);
+}
+export function validGame(r){
+  return Number.isSafeInteger(r?.id)&&r.id>0&&typeof r.name==="string"&&r.name.trim().length>0&&Number.isSafeInteger(r.count)&&r.count>=0;
+}
+export function validList(data){
+  return Number.isFinite(Date.parse(data?.fetchedAt))&&Array.isArray(data.results)&&data.results.length<=1500&&
+    data.results.every(validGame)&&typeof data.truncated==="boolean";
 }

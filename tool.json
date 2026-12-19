@@ -1,16 +1,26 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "achievementatlas",
+  "title": "Achievement Atlas",
+  "description": "Compare RetroAchievements sets by game and console. Find a short list to try and track your progress privately.",
+  "category": "media",
+  "tags": [
+    "RetroAchievements",
+    "games",
+    "achievements",
+    "retro gaming",
+    "consoles",
+    "Game Boy",
+    "Sega",
+    "Nintendo",
+    "sets"
+  ],
+  "icon": "gamepad-2",
+  "url": "/achievementatlas/",
+  "source": "https://github.com/jsdyer/achievementatlas",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "mixed",
+    "detail": "Browse a dated selection of base sets from RetroAchievements. A separate console lookup requests game names and counts. Progress stays in this tab."
   }
 }
