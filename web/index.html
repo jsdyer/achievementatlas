@@ -15,14 +15,14 @@
 <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; method →</a></header>
 <main id="main">
 <div class="intro">
-<div><h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
-<div class="medal" aria-hidden="true"></div>
+<div class="marquee"><p class="overline">RetroAchievements <span> / </span> Set comparison</p><h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
+<div class="cabinet" aria-hidden="true"></div>
 </div>
 <noscript>Enable JavaScript to use the comparison.</noscript>
 <p id="loading" role="status">Opening the saved selection…</p>
 <div hidden id="atlas">
 <section class="arena" aria-label="Compare games">
-<div class="match"><h2 id="match" tabindex="-1">Head to head</h2><span id="delta" role="status"></span></div>
+<div class="match"><h2 id="match" tabindex="-1">Head to head</h2><span id="delta" role="status"></span><button id="browse" type="button">Find a game ↓</button></div>
 <div class="sides">
 <div class="side a">
 <label for="a">Game A</label><select id="a"></select>
@@ -44,16 +44,22 @@
 </div>
 </div>
 <div class="under"><p>Bars compare set sizes. Your earned counts stay in this tab until you reload.</p>
+<button id="back" hidden type="button">Back to game list ↓</button>
 <a id="link">Link to these games</a><button id="clear">Clear progress</button></div>
 </section>
 <section class="library">
-<div class="heading"><h2>Saved collection</h2><span class="badge" id="edition"></span></div>
+<div class="heading"><h2 id="collection" tabindex="-1">Saved collection</h2><span class="badge" id="edition"></span></div>
 <p>Choose A or B to add a game to the comparison. Select a title to open its RetroAchievements page.</p>
+<div id="shelf" role="group" aria-label="Filter games by progress in this tab">
+<button type="button" value="all" aria-pressed="true">All games</button>
+<button type="button" value="started" aria-pressed="false">In progress <span id="started"></span></button>
+<button type="button" value="done" aria-pressed="false">Completed <span id="done"></span></button>
+</div>
 <div class="filters">
 <label>Title<input type="search" id="search" placeholder="Try Sonic" autocomplete="off"></label>
 <label>System<select id="system"><option value="">All systems</option></select></label>
 <label>Set size<select id="cap"><option value="">All sizes</option><option value="20">Up to 20</option><option value="40">Up to 40</option><option value="60">Up to 60</option><option value="100">Up to 100</option></select></label>
-<label>Sort by<select id="order"><option value="name">Title A–Z</option><option value="short">Fewest achievements</option><option value="long">Most achievements</option><option value="points">Most points</option></select></label>
+<label>Sort by<select id="order"><option value="name">Title A–Z</option><option value="left">Fewest left</option><option value="short">Fewest achievements</option><option value="long">Most achievements</option><option value="points">Most points</option></select></label>
 </div>
 <div class="tweaks"><span id="count" role="status"></span><button id="reset">Reset filters</button></div>
 <div id="list"></div><button id="more">Show more games</button>

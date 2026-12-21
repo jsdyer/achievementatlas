@@ -13,6 +13,10 @@ Only factual game metadata is included. No user history, protected artwork, game
 
 The local comparison does not require an account or keys. Earned counts, typed searches and filters stay in memory and are discarded on reload. A shared URL fragment includes only two saved game IDs. CoolCode counts a tool-level visit. The optional lookup passes only a console ID to the reference Worker, which holds the `RETROACHIEVEMENTS_API_KEY` secret. The server requests supported games with hashes disabled and keeps reduced lists for up to a day. The browser shows a maximum of 1,500 titles and flags partial results. These lists may include subsets and never overwrite the saved collection. Errors and unavailable credentials appear beside the console button.
 
+## Follow progress across games
+
+Enter earned counts in the two comparison panels. Choose **Find a game** to filter the collection by **In progress** or **Completed** and sort by **Fewest left**. Progress counts reflect the current title, system and size filters. A game counts as complete only when its full, nonzero set has been earned. Games without recorded progress use their full set size for sorting. **Back to game list** returns to the last selection when it remains visible. **Reset filters** keeps the counts. **Clear progress** or reloading removes them.
+
 ## Expand or customize
 
 Add records in `web/library.json`. Confirm the current base set at `https://retroachievements.org/game/ID`, keep the integer game ID and original system number, record the name, count and base points, then review the sample and update the date and fixture checks. Git preserves earlier editions. Edit the default IDs, system labels, result page size or endpoint in `web/config.mjs`. The server also enforces its own console list. No scheduled data jobs.

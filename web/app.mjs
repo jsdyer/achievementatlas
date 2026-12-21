@@ -1,4 +1,4 @@
-import {compare,progress,filter,validList,validGame} from "./model.mjs";
+import {compare,progress,session,shelfRows,filter,validList,validGame} from "./model.mjs";
 import {settings,systems} from "./config.mjs";
 
 const $=id=>document.getElementById(id);
@@ -31,7 +31,7 @@ function setup({reviewed,games}){
     const id=k.toLowerCase(),sel=$(id),param=hash.get(id);
     for(const game of sorted)sel.add(new Option(title(game),game.id));
     sel.value=saved.has(param)?param:String(settings.initial[i]);
-    sel.onchange=draw;
+    sel.onchange=()=>{draw();list("keep")};
     $("earned"+k).oninput=()=>{
       const game=selected(k),value=$("earned"+k).value;
       const remaining=progress(game.count,value);
@@ -43,6 +43,7 @@ function setup({reviewed,games}){
         $("earned"+other).value=value;
         showProgress(other);
       }
+      list("keep");
     };
   }
   function showProgress(k){
@@ -66,7 +67,7 @@ function setup({reviewed,games}){
       showProgress(k);
     });
   }
-  $("clear").onclick=()=>{earned.clear();draw()};
+  $("clear").onclick=()=>{earned.clear();draw();list("keep")};
   const all=Object.entries(systems).sort((a,b)=>a[1].localeCompare(b[1],"en"));
   const coverage=new Set(games.map(g=>g.system));
   for(const [id,name] of all){
@@ -75,43 +76,80 @@ function setup({reviewed,games}){
   }
   $("console").value="1";
   $("edition").textContent=games.length+" games · "+coverage.size+" systems · Reviewed "+reviewed;
-  let pageSize=settings.pageSize;
+  let pageSize=settings.pageSize, shelf="all", previous;
+  $("browse").onclick=()=>{
+    $("search").focus({preventScroll:true});
+    $("collection").scrollIntoView({block:"start"});
+  };
+  $("back").onclick=()=>{
+    const pick=$("list").querySelector('[data-game="'+previous.id+'"] button.'+previous.side);
+    if(!pick){$("browse").click();return;}
+    pick.focus({preventScroll:true});
+    pick.scrollIntoView({block:"center"});
+  };
   function choose(k,g){
     $(k.toLowerCase()).value=String(g.id);
+    previous={id:g.id,side:k.toLowerCase()};
+    $("back").hidden=false;
     draw();
+    list("keep");
     $("match").focus({preventScroll:true});
     $("match").scrollIntoView({block:"start"});
   }
   function row(g){
     const box=el("div",null,"game"),info=el("div");
+    box.dataset.game=g.id;
     const a=el("a",g.name+" →");a.href=href(g.id);
     info.append(a,el("small",systems[g.system]));
     const stats=el("div",null,"stats");
     stats.append(el("b",g.count+" achievements"));
     stats.append(el("small",g.points+" pts"));
+    const {state,left}=session(g,earned);
+    if(state!=="new"){
+      info.append(el("small",state==="done"?"Set complete":(g.count-left)+" earned · "+left+" left","personal "+state));
+    }
     box.append(info,stats);
     const controls=el("div",null,"picks");
     for(const k of sides){
       const btn=el("button",k,k.toLowerCase());
       btn.setAttribute("aria-label","Choose "+title(g)+" for "+k);
+      if(g===selected(k)){
+        btn.setAttribute("aria-current","true");
+        btn.setAttribute("aria-label",title(g)+" selected for "+k+". Return to comparison");
+      }
       btn.onclick=()=>choose(k,g);
       controls.append(btn);
     }
     box.append(controls);
     return box;
   }
-  function list(more=false){
-    const rows=filter(games,{query:$("search").value,system:$("system").value,limit:$("cap").value,sort:$("order").value});
-    pageSize=more?pageSize+settings.pageSize:settings.pageSize;
+  const tabs=$("shelf").querySelectorAll("button");
+  for(const tab of tabs)tab.onclick=()=>{shelf=tab.value;list()};
+  function list(mode="reset"){
+    const matches=filter(games,{query:$("search").value,system:$("system").value,limit:$("cap").value,sort:$("order").value,earned});
+    const {counts,rows}=shelfRows(matches,earned,shelf);
+    for(const tab of tabs){
+      tab.setAttribute("aria-pressed",String(tab.value===shelf));
+      if(tab.value!=="all")$(tab.value).textContent=counts[tab.value];
+    }
+    if(mode==="more")pageSize+=settings.pageSize;
+    else if(mode==="reset")pageSize=settings.pageSize;
     const shown=rows.slice(0,pageSize);
-    $("count").textContent=rows.length?"Showing "+shown.length+" of "+rows.length+" matches":"No matches. Try a different title or reset the filters.";
+    let note="No matches. Try a different title or reset the filters.";
+    if(rows.length)note="Showing "+shown.length+" of "+rows.length+" matches";
+    else if(shelf!=="all" && matches.length)note=shelf==="started"?
+      "No games in progress here. Enter an earned count above or reset the filters.":
+      "No completed sets here. Enter all achievements earned for a set above or reset the filters.";
+    if($("count").textContent!==note)$("count").textContent=note;
     $("list").replaceChildren(...shown.map(g=>row(g)));
+    $("back").textContent=shown.some(g=>g.id===previous?.id)?"Back to game list ↓":"Back to filters ↓";
     $("more").hidden=shown.length===rows.length;
-    if(more)$("list").children[pageSize-settings.pageSize]?.querySelector("a").focus();
+    if(mode==="more")$("list").children[pageSize-settings.pageSize]?.querySelector("a").focus();
   }
   for(const id of ["search","system","cap","order"])$(id).oninput=()=>list();
-  $("more").onclick=()=>list(true);
+  $("more").onclick=()=>list("more");
   $("reset").onclick=()=>{
+    shelf="all";
     $("search").value="";
     for(const id of ["system","cap","order"])$(id).selectedIndex=0;
     list();

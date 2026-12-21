@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {settings,systems} from "../web/config.mjs";
-import {progress,compare,filter,validGame,validList} from "../web/model.mjs";
+import {progress,compare,session,shelfRows,filter,validGame,validList} from "../web/model.mjs";
 const {games,reviewed}=JSON.parse(readFileSync("web/library.json"));
 const [a,b]=settings.initial.map(id=>games.find(x=>x.id===id));
 test("saved sets have unique source identifiers and known systems",()=>{
@@ -42,4 +42,19 @@ test("remote checks preserve zero counts and reject malformed results",()=>{
   for(const data of [null,"html",{...base,results:[null]},{...base,results:[{id:-1,count:7,name:"Bad"}]}, {...base,results:Array(1501).fill(a)}]){
     assert.equal(validList(data),false);
   }
+});
+
+test("session shelves and remaining counts use distinct saved IDs",()=>{
+  const other={id:39001,system:4,name:"Extra",count:3};
+  const progressMap=new Map([[a.id,"3"],[b.id,"35"],[other.id,"3"]]);
+  const saved=[a,b,other];
+  const ranked=filter(saved,{sort:"left",earned:progressMap});
+  assert.deepEqual(ranked,[other,b,a]);
+  assert.deepEqual(shelfRows(ranked,progressMap,"started"),{counts:{started:2,done:1},rows:[b,a]});
+  assert.deepEqual(shelfRows([a,other],progressMap,"done"),{counts:{started:1,done:1},rows:[other]});
+  progressMap.set(b.id,"99");
+  assert.deepEqual(session(b,progressMap),{left:37,state:"new"});
+  assert.equal(session({...other,count:0},new Map()).state,"new");
+  assert.equal(shelfRows(saved,new Map(),"started").rows.length,0);
+  assert.deepEqual(saved,[a,b,other]);
 });
